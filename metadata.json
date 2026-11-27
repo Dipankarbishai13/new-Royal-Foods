@@ -1,0 +1,6 @@
+{
+  "name": "New ROYAL FOODS",
+  "description": "Official restaurant website for New ROYAL FOODS at Moyna Bus Stand, West Bengal — explore our menu and order fresh meals directly on WhatsApp.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
