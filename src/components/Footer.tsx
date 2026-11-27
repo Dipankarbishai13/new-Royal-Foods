@@ -124,6 +124,9 @@ export function Footer({ onNavigate }: FooterProps) {
           <p>
             © {year} {RESTAURANT_INFO.name}. All rights reserved.
           </p>
+          <p className="text-[#FAF8F4]/75 font-medium">
+            Made with ❤️ by Dipankar
+          </p>
           <p>Bus Stand, Moyna (Hoglabarhi), West Bengal 721629</p>
         </div>
       </div>
