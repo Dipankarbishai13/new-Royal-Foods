@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { ShoppingBag } from 'lucide-react';
 import { CartItem, MenuItem, PageId } from './types';
-import { MENU_ITEMS } from './data/menuData';
+import { resolveCartItemById } from './data/menuData';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -31,7 +31,7 @@ function loadSavedCart(): CartItem[] {
     if (!Array.isArray(parsed)) return [];
     const hydrated: CartItem[] = [];
     for (const entry of parsed) {
-      const matched = MENU_ITEMS.find((item) => item.id === entry.id);
+      const matched = resolveCartItemById(entry.id);
       if (matched && typeof entry.quantity === 'number' && entry.quantity > 0) {
         hydrated.push({ item: matched, quantity: Math.floor(entry.quantity) });
       }

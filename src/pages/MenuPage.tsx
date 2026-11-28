@@ -39,7 +39,8 @@ export function MenuPage({
         return false;
       }
       if (query) {
-        const haystack = `${item.name} ${item.bengaliName || ''} ${item.description} ${item.category}`.toLowerCase();
+        const variantLabels = item.variants?.map((v) => v.label).join(' ') || '';
+        const haystack = `${item.name} ${item.bengaliName || ''} ${variantLabels} ${item.description} ${item.category}`.toLowerCase();
         if (!haystack.includes(query)) {
           return false;
         }
@@ -236,7 +237,7 @@ export function MenuPage({
             <DishCard
               key={item.id}
               item={item}
-              quantity={getItemQuantity(item.id)}
+              getItemQuantity={getItemQuantity}
               onAdd={onAddToCart}
               onIncrement={onIncrement}
               onDecrement={onDecrement}

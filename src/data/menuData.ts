@@ -76,10 +76,10 @@ const IMG = {
 
 export const MENU_ITEMS: MenuItem[] = [
   // --------------------------------------------------------------------------
-  // 1. BIRYANI & RICE (15 ITEMS — 15/15 DEDICATED PHOTOS)
+  // 1. BIRYANI & RICE (13 ITEMS — HALF/FULL VARIANTS COMBINED)
   // --------------------------------------------------------------------------
   {
-    id: 'chicken-biryani-full',
+    id: 'chicken-biryani',
     name: 'Chicken Biryani',
     bengaliName: 'চিকেন বিরিয়ানি',
     category: 'Biryani & Rice',
@@ -90,23 +90,27 @@ export const MENU_ITEMS: MenuItem[] = [
     description:
       'Fragrant saffron-infused long-grain basmati rice slow-cooked on dum with tender spiced chicken and golden Kolkata-style aloo.',
     image: IMG.chickenBiryaniFull,
+    variants: [
+      {
+        id: 'chicken-biryani-half',
+        label: 'Half',
+        portion: 'Half Plate',
+        price: 100,
+        image: IMG.chickenBiryaniHalf,
+      },
+      {
+        id: 'chicken-biryani-full',
+        label: 'Full',
+        portion: 'Full Plate',
+        price: 150,
+        image: IMG.chickenBiryaniFull,
+      },
+    ],
   },
   {
-    id: 'chicken-biryani-half',
-    name: 'Chicken Biryani (Half)',
-    bengaliName: 'চিকেন বিরিয়ানি - Half',
-    category: 'Biryani & Rice',
-    price: 100,
-    isVeg: false,
-    portion: 'Half Plate',
-    description:
-      'A satisfying half portion of our signature aromatic Chicken Dum Biryani with spiced potato and caramelized onions.',
-    image: IMG.chickenBiryaniHalf,
-  },
-  {
-    id: 'mutton-biryani-full',
-    name: 'Mutton Biryani (Full)',
-    bengaliName: 'মটন বিরিয়ানি - Full',
+    id: 'mutton-biryani',
+    name: 'Mutton Biryani',
+    bengaliName: 'মটন বিরিয়ানি',
     category: 'Biryani & Rice',
     price: 299,
     isVeg: false,
@@ -115,18 +119,22 @@ export const MENU_ITEMS: MenuItem[] = [
     description:
       'Slow-braised succulent mutton layered with whole-spice basmati rice, golden aloo, and gentle royal aromatics.',
     image: IMG.muttonBiryaniFull,
-  },
-  {
-    id: 'mutton-biryani-half',
-    name: 'Mutton Biryani (Half)',
-    bengaliName: 'মটন বিরিয়ানি - Half',
-    category: 'Biryani & Rice',
-    price: 220,
-    isVeg: false,
-    portion: 'Half Plate',
-    description:
-      'Tender slow-cooked mutton dum biryani served in a generous half portion with aromatic saffron rice and soft potato.',
-    image: IMG.muttonBiryaniHalf,
+    variants: [
+      {
+        id: 'mutton-biryani-half',
+        label: 'Half',
+        portion: 'Half Plate',
+        price: 220,
+        image: IMG.muttonBiryaniHalf,
+      },
+      {
+        id: 'mutton-biryani-full',
+        label: 'Full',
+        portion: 'Full Plate',
+        price: 299,
+        image: IMG.muttonBiryaniFull,
+      },
+    ],
   },
   {
     id: 'aloo-biryani',
@@ -935,3 +943,30 @@ export const MENU_ITEMS: MenuItem[] = [
     image: IMG.paneerButterMasala,
   },
 ];
+
+/**
+ * Resolves a stored cart item ID back into a MenuItem (supporting both regular
+ * dishes and Half/Full variant IDs like 'chicken-biryani-half').
+ */
+export function resolveCartItemById(id: string): MenuItem | undefined {
+  for (const item of MENU_ITEMS) {
+    if (item.variants && item.variants.length > 0) {
+      const matchedVariant = item.variants.find((variant) => variant.id === id);
+      if (matchedVariant) {
+        return {
+          ...item,
+          id: matchedVariant.id,
+          name: `${item.name} (${matchedVariant.label})`,
+          price: matchedVariant.price,
+          portion: matchedVariant.portion,
+          image: matchedVariant.image || item.image,
+          variants: undefined,
+        };
+      }
+    }
+    if (item.id === id) {
+      return item;
+    }
+  }
+  return undefined;
+}

@@ -162,7 +162,7 @@ export function HomePage({
             <DishCard
               key={item.id}
               item={item}
-              quantity={getItemQuantity(item.id)}
+              getItemQuantity={getItemQuantity}
               onAdd={onAddToCart}
               onIncrement={onIncrement}
               onDecrement={onDecrement}

@@ -14,6 +14,14 @@ export type DietaryFilter = 'all' | 'veg' | 'non-veg';
 
 export type OrderType = 'delivery' | 'pickup';
 
+export interface MenuItemVariant {
+  id: string;
+  label: 'Half' | 'Full';
+  portion: string;
+  price: number;
+  image?: string;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -25,6 +33,7 @@ export interface MenuItem {
   image: string;
   isBestseller?: boolean;
   portion?: string;
+  variants?: MenuItemVariant[];
 }
 
 export interface CartItem {
