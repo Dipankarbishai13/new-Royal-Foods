@@ -142,7 +142,7 @@ export function buildWhatsAppOrder(
     lines.push(`*Pickup Location:* ${RESTAURANT_INFO.shortAddress}`);
   }
 
-  if (customer.location) {
+  if (orderType === 'delivery' && customer.location) {
     const lat = customer.location.lat.toFixed(6);
     const lng = customer.location.lng.toFixed(6);
     const pinUrl = `https://www.google.com/maps?q=${lat},${lng}`;

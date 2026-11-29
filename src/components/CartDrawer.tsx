@@ -371,10 +371,11 @@ export function CartDrawer({
   };
 
   // If browser geolocation permission was already granted by the user,
-  // refresh location automatically when opening the cart unless explicitly removed.
+  // refresh location automatically when opening the cart for Home Delivery unless explicitly removed.
   useEffect(() => {
     if (
       !isOpen ||
+      orderType !== 'delivery' ||
       items.length === 0 ||
       customer.location ||
       userRemovedLocation ||
@@ -397,6 +398,7 @@ export function CartDrawer({
     }
   }, [
     isOpen,
+    orderType,
     items.length,
     customer.location,
     userRemovedLocation,
@@ -964,118 +966,120 @@ export function CartDrawer({
                   </div>
                 )}
 
-                {/* Customer GPS Location Capture (Explicit & Revocable Consent) */}
-                <div className="pt-1">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-medium text-[#4F4A42]">
-                      Customer Location Pin (GPS)
-                    </span>
-                    <span className="text-[11px] text-[#7D756A]">
-                      Sent in WhatsApp order
-                    </span>
-                  </div>
+                {/* Customer GPS Location Capture (Home Delivery Only) */}
+                {orderType === 'delivery' && (
+                  <div className="pt-1">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-xs font-medium text-[#4F4A42]">
+                        Customer Location Pin (GPS)
+                      </span>
+                      <span className="text-[11px] text-[#7D756A]">
+                        Sent in WhatsApp order
+                      </span>
+                    </div>
 
-                  {customer.location ? (
-                    <div className="p-3 rounded-lg bg-white border border-[#1B7A43]/40 space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <LocateFixed
-                            className="w-4 h-4 text-[#1B7A43] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="text-xs min-w-0">
-                            <p className="font-semibold text-[#1B7A43]">
-                              Location Captured
-                            </p>
-                            <p className="mt-0.5 text-[#4F4A42] tabular-nums truncate">
-                              {customer.location.lat.toFixed(6)},{' '}
-                              {customer.location.lng.toFixed(6)}
-                              {customer.location.accuracy
-                                ? ` · ±${customer.location.accuracy}m`
-                                : ''}
-                            </p>
+                    {customer.location ? (
+                      <div className="p-3 rounded-lg bg-white border border-[#1B7A43]/40 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2 min-w-0">
+                            <LocateFixed
+                              className="w-4 h-4 text-[#1B7A43] mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <div className="text-xs min-w-0">
+                              <p className="font-semibold text-[#1B7A43]">
+                                Location Captured
+                              </p>
+                              <p className="mt-0.5 text-[#4F4A42] tabular-nums truncate">
+                                {customer.location.lat.toFixed(6)},{' '}
+                                {customer.location.lng.toFixed(6)}
+                                {customer.location.accuracy
+                                  ? ` · ±${customer.location.accuracy}m`
+                                  : ''}
+                              </p>
+                            </div>
                           </div>
+                          <button
+                            type="button"
+                            onClick={handleRemoveLocation}
+                            aria-label="Remove captured location"
+                            className="p-1 text-[#7D756A] hover:text-[#A62B2B] transition-colors cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={handleRemoveLocation}
-                          aria-label="Remove captured location"
-                          className="p-1 text-[#7D756A] hover:text-[#A62B2B] transition-colors cursor-pointer shrink-0"
-                        >
-                          <X className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
 
-                      <div className="flex items-center gap-3 pt-1 border-t border-[#EFECE6] text-xs">
-                        <a
-                          href={`https://www.google.com/maps?q=${customer.location.lat.toFixed(6)},${customer.location.lng.toFixed(6)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#9A6510] hover:text-[#1A1816] transition-colors"
-                        >
-                          <span>Verify Pin on Maps</span>
-                          <ExternalLink
-                            className="w-3 h-3"
-                            aria-hidden="true"
-                          />
-                        </a>
-                        <span className="text-[#DCD5C9]" aria-hidden="true">
-                          ·
-                        </span>
+                        <div className="flex items-center gap-3 pt-1 border-t border-[#EFECE6] text-xs">
+                          <a
+                            href={`https://www.google.com/maps?q=${customer.location.lat.toFixed(6)},${customer.location.lng.toFixed(6)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#9A6510] hover:text-[#1A1816] transition-colors"
+                          >
+                            <span>Verify Pin on Maps</span>
+                            <ExternalLink
+                              className="w-3 h-3"
+                              aria-hidden="true"
+                            />
+                          </a>
+                          <span className="text-[#DCD5C9]" aria-hidden="true">
+                            ·
+                          </span>
+                          <button
+                            type="button"
+                            onClick={captureCustomerLocation}
+                            disabled={locationStatus === 'loading'}
+                            className="inline-flex items-center gap-1 font-medium text-[#57524A] hover:text-[#1A1816] transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                            <span>Refresh</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5">
                         <button
                           type="button"
                           onClick={captureCustomerLocation}
                           disabled={locationStatus === 'loading'}
-                          className="inline-flex items-center gap-1 font-medium text-[#57524A] hover:text-[#1A1816] transition-colors cursor-pointer disabled:opacity-50"
+                          className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[42px] rounded-lg border border-[#DCD5C9] bg-white hover:border-[#9A6510] hover:text-[#9A6510] text-xs font-semibold text-[#1A1816] transition-colors cursor-pointer disabled:opacity-60"
                         >
-                          <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                          <span>Refresh</span>
+                          {locationStatus === 'loading' ? (
+                            <>
+                              <Loader2
+                                className="w-4 h-4 animate-spin text-[#9A6510] shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Capturing your GPS location...</span>
+                            </>
+                          ) : (
+                            <>
+                              <LocateFixed
+                                className="w-4 h-4 text-[#9A6510] shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Capture My Current Location</span>
+                            </>
+                          )}
                         </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      <button
-                        type="button"
-                        onClick={captureCustomerLocation}
-                        disabled={locationStatus === 'loading'}
-                        className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[42px] rounded-lg border border-[#DCD5C9] bg-white hover:border-[#9A6510] hover:text-[#9A6510] text-xs font-semibold text-[#1A1816] transition-colors cursor-pointer disabled:opacity-60"
-                      >
-                        {locationStatus === 'loading' ? (
-                          <>
-                            <Loader2
-                              className="w-4 h-4 animate-spin text-[#9A6510] shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>Capturing your GPS location...</span>
-                          </>
-                        ) : (
-                          <>
-                            <LocateFixed
-                              className="w-4 h-4 text-[#9A6510] shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>Capture My Current Location</span>
-                          </>
-                        )}
-                      </button>
-                      <p className="text-[11px] text-[#6B645A] leading-snug">
-                        Share your live GPS pin for exact distance &amp; rider
-                        navigation. If unavailable, we automatically measure
-                        distance from your delivery address above.
-                      </p>
-                      {locationError && (
-                        <p className="flex items-start gap-1.5 text-xs text-[#A62B2B]">
-                          <AlertCircle
-                            className="w-3.5 h-3.5 mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{locationError}</span>
+                        <p className="text-[11px] text-[#6B645A] leading-snug">
+                          Share your live GPS pin for exact distance &amp; rider
+                          navigation. If unavailable, we automatically measure
+                          distance from your delivery address above.
                         </p>
-                      )}
-                    </div>
-                  )}
-                </div>
+                        {locationError && (
+                          <p className="flex items-start gap-1.5 text-xs text-[#A62B2B]">
+                            <AlertCircle
+                              className="w-3.5 h-3.5 mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{locationError}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Delivery Distance & Service Area Status */}
                 {orderType === 'delivery' && (
